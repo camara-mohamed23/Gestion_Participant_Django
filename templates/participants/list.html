@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Détails des participants</title>
+
+  <!-- Styles du tableau et de la page -->
+  <style>
+    /* Style global de la page : fond gris clair et police par défaut */
+    body{
+      margin:0;
+      font-family:Arial,Helvetica,sans-serif;
+      background:#f2f2f2;
+    }
+
+    /* Bloc blanc centré qui ressemble à une fenêtre d’application */
+    .window{
+      max-width:1100px;
+      margin:40px auto;
+      background:#fff;
+      border-radius:6px;
+      box-shadow:0 4px 20px rgba(0,0,0,.08);
+      padding:20px;
+    }
+
+    /* Ligne du haut : titre à gauche, barre de recherche + bouton à droite */
+    .header-row{
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+      margin-bottom:20px;
+    }
+
+    h1{
+      font-size:24px;
+      margin:0;
+    }
+
+    /* Conteneur pour le champ de recherche et le bouton “Ajouter” */
+    .search-add{
+      display:flex;
+      gap:10px;
+      align-items:center;
+    }
+
+    /* Champ de recherche */
+    .search-box{
+      border:1px solid #ddd;
+      border-radius:4px;
+      padding:8px 10px;
+      font-size:14px;
+      min-width:220px;
+    }
+
+    /* Bouton bleu “+ Ajouter” */
+    .btn-add{
+      border:none;
+      border-radius:4px;
+      background:#007bff;
+      color:#fff;
+      padding:8px 16px;
+      font-size:14px;
+      cursor:pointer;
+    }
+
+    /* Changement de couleur au survol du bouton */
+    .btn-add:hover{
+      background:#0062cc;
+    }
+
+    /* Style général du tableau */
+    table{
+      width:100%;
+      border-collapse:collapse;
+      font-size:14px;
+    }
+
+    /* Fond léger pour l’en‑tête */
+    thead{
+      background:#fafafa;
+    }
+
+    /* Cellules (en‑tête et corps) */
+    th,td{
+      padding:10px 8px;
+      border-bottom:1px solid #eee;
+      text-align:left;
+    }
+
+    /* Texte un peu plus fort pour les titres de colonnes */
+    th{
+      font-weight:600;
+      color:#555;
+      font-size:13px;
+    }
+
+    /* Ligne survolée légèrement grisée */
+    tbody tr:hover{
+      background:#f9fafb;
+    }
+
+    /* Style de base des badges de progression */
+    .badge{
+      padding:4px 10px;
+      border-radius:12px;
+      font-size:12px;
+      font-weight:500;
+    }
+
+    /* Couleurs selon l’état de progression */
+    .badge.completed{
+      background:#d1fae5;   /* vert clair */
+      color:#047857;        /* texte vert foncé */
+    }
+    .badge.pending{
+      background:#e0e7ff;   /* bleu/violet clair */
+      color:#4338ca;
+    }
+    .badge.rejected{
+      background:#fee2e2;   /* rouge clair */
+      color:#b91c1c;
+    }
+
+    /* Liens “Modifier / Supprimer” dans la colonne Action */
+    .actions a{
+      margin-right:8px;
+      font-size:13px;
+      text-decoration:none;
+      color:#2563eb;
+    }
+    .actions a.delete{
+      color:#b91c1c; /* lien de suppression en rouge */
+    }
+
+    /* Bas de page sous le tableau : texte + pagination */
+    .footer{
+      margin-top:15px;
+      font-size:12px;
+      color:#666;
+      display:flex;
+      justify-content:space-between;
+      align-items:center;
+    }
+
+    /* Conteneur de la pagination (boutons de pages) */
+    .pagination{
+      display:flex;
+      gap:6px;
+    }
+
+    /* Style de chaque “bouton” de page */
+    .page-btn{
+      width:26px;
+      height:26px;
+      border-radius:50%;
+      border:1px solid #ddd;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      font-size:12px;
+      cursor:pointer;
+      background:#fff;
+    }
+
+    /* Page active (entourée de bleu et fond bleu) */
+    .page-btn.active{
+      background:#007bff;
+      border-color:#007bff;
+      color:#fff;
+    }
+  </style>
+</head>
+<body>
+
+<!-- Conteneur principal -->
+<div class="window">
+
+  <!-- Ligne avec titre + recherche + bouton ajout -->
+  <div class="header-row">
+    <h1>Détails des participants</h1>
+
+    <!-- Formulaire GET pour la recherche par nom -->
+    <form method="get" class="search-add">
+      <!-- Champ texte lié au paramètre ?q= -->
+      <input type="text" name="q" class="search-box" placeholder="Rechercher" value="{{ q }}">
+      <!-- Lien vers la page de création d’un participant -->
+      <a href="{% url 'participant_create' %}">
+        <!-- Bouton stylé (type=button pour ne pas soumettre le form) -->
+        <button type="button" class="btn-add">+ Ajouter</button>
+      </a>
+    </form>
+  </div>
+
+  <!-- Tableau des participants -->
+  <table>
+    <thead>
+      <tr>
+        <th>No.</th>
+        <th>Nom</th>
+        <th>École</th>
+        <th>Sexe</th>
+        <th>Âge</th>
+        <th>Progression</th>
+        <th>Action</th>
+      </tr>
+    </thead>
+    <tbody>
+    <!-- Boucle Django : une ligne par participant -->
+    {% for p in participants %}
+      <tr>
+        <!-- Numéro de ligne -->
+        <td>{{ forloop.counter }}.</td>
+        <!-- Champs du modèle Participant -->
+        <td>{{ p.name }}</td>
+        <td>{{ p.school }}</td>
+        <td>{{ p.gender }}</td>
+        <td>{{ p.age }}</td>
+        <td>
+          <!-- Badge de couleur selon la valeur du champ progress -->
+          {% if p.progress == "completed" %}
+            <span class="badge completed">Completed</span>
+          {% elif p.progress == "pending" %}
+            <span class="badge pending">Pending</span>
+          {% else %}
+            <span class="badge rejected">Rejected</span>
+          {% endif %}
+        </td>
+        <td class="actions">
+          <!-- Lien vers la vue de modification -->
+          <a href="{% url 'participant_update' p.pk %}">Modifier</a>
+          <!-- Lien vers la vue de suppression -->
+          <a href="{% url 'participant_delete' p.pk %}" class="delete">Supprimer</a>
+        </td>
+      </tr>
+    {% empty %}
+      <!-- Affiché si la liste participants est vide -->
+      <tr><td colspan="7">Aucun participant.</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+
+  <!-- Pied de tableau (info + fausse pagination visuelle) -->
+  <div class="footer">
+    <!-- Nombre d’éléments affichés -->
+    <span>Affichage de {{ participants|length }} entrées</span>
+
+    <!-- Pagination statique (pour l’instant décorative) -->
+    <div class="pagination">
+      <div class="page-btn active">1</div>
+      <div class="page-btn">2</div>
+      <div class="page-btn">3</div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="utf-8">
+  <title>Supprimer le participant</title>
+</head>
+<body>
+  <h1>Supprimer le participant</h1>
+  <p>Voulez-vous vraiment supprimer "{{ participant.name }}" ?</p>
+  <form method="post">
+    {% csrf_token %}
+    <button type="submit">Oui, supprimer</button>
+  </form>
+  <p><a href="{% url 'participant_list' %}">Annuler</a></p>
+</body>
+</html>
